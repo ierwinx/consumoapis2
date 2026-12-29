@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar alumno | Alumnia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
+<main class="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+    <a th:href="@{/}" class="text-sm font-semibold text-indigo-600 hover:text-indigo-800">← Volver al directorio</a>
+    <section class="mt-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-9">
+        <p class="text-sm font-bold uppercase tracking-widest text-indigo-600">Administración</p>
+        <h1 class="mt-2 text-3xl font-black tracking-tight">Editar alumno</h1>
+        <p class="mt-2 text-sm text-slate-500">Actualiza los datos de <span class="font-semibold text-slate-700" th:text="|${alumno.nombre} ${alumno.apellidos}|">Nombre del alumno</span>.</p>
+        <p th:if="${errorActualizacion}" role="alert" class="mt-4 rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700">No se pudieron guardar los cambios. Inténtalo de nuevo.</p>
+        <p id="error-envio" role="alert" class="mt-4 hidden rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700">Ocurrió un error al enviar los cambios. Inténtalo de nuevo.</p>
+        <form th:action="@{/alumno/actualizar/{id}(id=${alumno.id})}" method="post" enctype="multipart/form-data" id="editar-alumno-form" class="mt-8">
+            <div class="grid gap-5 sm:grid-cols-2">
+                <label class="text-sm font-semibold text-slate-700">Nombre<input type="text" name="nombre" th:value="${alumno.nombre}" required class="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 font-normal outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"></label>
+                <label class="text-sm font-semibold text-slate-700">Apellidos<input type="text" name="apellidos" th:value="${alumno.apellidos}" required class="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 font-normal outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"></label>
+                <label class="text-sm font-semibold text-slate-700">Matrícula<input type="text" name="matricula" th:value="${alumno.matricula}" required class="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 font-normal outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"></label>
+                <label class="text-sm font-semibold text-slate-700">Fecha de nacimiento<input type="date" name="fechaNacimiento" th:value="${alumno.fechaNacimiento}" required class="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 font-normal outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"></label>
+                <label class="text-sm font-semibold text-slate-700">Grado<input type="number" name="grado" th:value="${alumno.grado}" min="1" required class="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 font-normal outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"></label>
+                <label class="text-sm font-semibold text-slate-700">Grupo<input type="text" name="grupo" th:value="${alumno.grupo}" required class="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 font-normal outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"></label>
+                <label class="text-sm font-semibold text-slate-700">Fotografía (opcional)<input type="file" name="foto" accept="image/*" class="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 font-normal"></label>
+            </div>
+            <div class="mt-8 flex flex-wrap justify-end gap-3">
+                <a th:href="@{/}" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancelar</a>
+                <button type="submit" class="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700">Guardar cambios</button>
+            </div>
+        </form>
+    </section>
+</main>
+<script>
+    document.getElementById("editar-alumno-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const form = event.currentTarget;
+
+        try {
+            const respuesta = await fetch(form.action, {
+                method: "POST",
+                body: new FormData(form)
+            });
+
+            if (!respuesta.ok) {
+                throw new Error("No se pudo actualizar el alumno");
+            }
+
+            window.location.assign(respuesta.url);
+        } catch (error) {
+            document.getElementById("error-envio").classList.remove("hidden");
+        }
+    });
+</script>
+</body>
+</html>

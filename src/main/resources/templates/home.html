@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f8fafc">
+    <title>Alumnia | Gestión escolar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
+    <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+        <header class="flex items-center justify-between">
+            <a href="/" class="flex items-center gap-3" aria-label="Alumnia, inicio">
+                <span class="grid h-11 w-11 place-items-center rounded-2xl bg-indigo-600 text-lg font-black text-white shadow-lg shadow-indigo-200">A</span>
+                <span><span class="block text-lg font-extrabold tracking-tight">alumnia</span><span class="block text-xs font-medium text-slate-500">GESTIÓN ESCOLAR</span></span>
+            </a>
+            <span class="hidden rounded-full border border-emerald-100 bg-white px-4 py-2 text-sm text-slate-600 shadow-sm sm:inline-flex sm:items-center sm:gap-2"><span class="h-2 w-2 rounded-full bg-emerald-500"></span> Panel de alumnos</span>
+        </header>
+
+        <section class="mt-10 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+                <p class="text-sm font-bold uppercase tracking-[.16em] text-indigo-600">Directorio escolar</p>
+                <h1 class="mt-2 text-3xl font-black tracking-tight text-slate-900 sm:text-4xl">Alumnos</h1>
+                <p class="mt-2 max-w-2xl text-slate-500">Consulta la información de los alumnos y administra sus fichas.</p>
+            </div>
+            <div class="inline-flex w-fit items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm shadow-sm">
+                <span class="grid h-9 w-9 place-items-center rounded-xl bg-indigo-50 font-bold text-indigo-600">#</span>
+                <span><span class="block text-xs text-slate-500">Registros</span><strong class="text-slate-900" th:text="${totalRegistros}">0</strong></span>
+            </div>
+        </section>
+
+        <section class="mt-8 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm" aria-label="Tabla de alumnos">
+            <div class="flex flex-col gap-1 border-b border-slate-100 px-5 py-5 sm:px-7">
+                <h2 class="text-lg font-bold text-slate-900">Todos los alumnos</h2>
+                <p class="text-sm text-slate-500">Selecciona una acción para abrir la vista correspondiente.</p>
+            </div>
+            <div th:if="${#lists.isEmpty(alumnos)}" class="px-6 py-16 text-center">
+                <span class="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-slate-100 text-2xl text-slate-400" aria-hidden="true">☷</span>
+                <h3 class="mt-4 font-bold text-slate-800">Aún no hay alumnos</h3>
+                <p class="mt-1 text-sm text-slate-500">Cuando haya registros disponibles, aparecerán aquí.</p>
+            </div>
+            <div th:unless="${#lists.isEmpty(alumnos)}" class="overflow-x-auto">
+                <table class="w-full min-w-[780px] text-left text-sm">
+                    <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
+                    <tr>
+                        <th scope="col" class="px-6 py-4 font-semibold">Alumno</th>
+                        <th scope="col" class="px-6 py-4 font-semibold">Matrícula</th>
+                        <th scope="col" class="px-6 py-4 font-semibold">Grado y grupo</th>
+                        <th scope="col" class="px-6 py-4 font-semibold">Fecha de nacimiento</th>
+                        <th scope="col" class="px-6 py-4 text-right font-semibold">Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                    <tr th:each="alumnoModelo : ${alumnos}" class="transition hover:bg-slate-50/80">
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-indigo-100 font-bold text-indigo-700" th:text="|${#strings.substring(alumnoModelo.content.nombre, 0, 1)}${#strings.substring(alumnoModelo.content.apellidos, 0, 1)}|">AA</span>
+                                <span><span class="block font-semibold text-slate-900" th:text="|${alumnoModelo.content.nombre} ${alumnoModelo.content.apellidos}|">Nombre del alumno</span><span class="mt-0.5 block text-xs text-slate-500">Estudiante</span></span>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 font-medium text-slate-600" th:text="${alumnoModelo.content.matricula}">A-1024</td>
+                        <td class="px-6 py-4"><span class="rounded-lg bg-indigo-50 px-2.5 py-1 font-medium text-indigo-700" th:text="|${alumnoModelo.content.grado}° · ${alumnoModelo.content.grupo}|">3° · A</span></td>
+                        <td class="px-6 py-4 text-slate-600" th:text="${alumnoModelo.content.fechaNacimiento}">2008-05-12</td>
+                        <td class="px-6 py-4">
+                            <div class="flex justify-end gap-2">
+                                <a th:href="@{/alumno/ver/{id}(id=${alumnoModelo.content.id})}" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700" aria-label="Ver alumno">Ver</a>
+                                <a th:href="@{/alumno/editar/{id}(id=${alumnoModelo.content.id})}" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-amber-200 hover:bg-amber-50 hover:text-amber-700" aria-label="Editar alumno">Editar</a>
+                                <a th:href="@{/alumno/eliminar/{id}(id=${alumnoModelo.content.id})}" class="rounded-lg border border-rose-100 px-3 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-50" aria-label="Eliminar alumno">Eliminar</a>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <nav class="flex flex-col gap-4 border-t border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-7" aria-label="Paginación de alumnos">
+                <p class="text-sm text-slate-500">
+                    Mostrando <span class="font-semibold text-slate-700" th:text="${inicioRegistro}">1</span>–<span class="font-semibold text-slate-700" th:text="${finRegistro}">10</span>
+                    de <span class="font-semibold text-slate-700" th:text="${totalRegistros}">0</span> alumnos
+                </p>
+                <div class="flex items-center gap-2">
+                    <a th:if="${hayAnterior}" th:href="@{/(page=${paginaActual - 1})}" rel="prev" class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700">Anterior</a>
+                    <span th:unless="${hayAnterior}" class="cursor-not-allowed rounded-xl border border-slate-100 px-4 py-2 text-sm font-semibold text-slate-300">Anterior</span>
+                    <span class="px-2 text-sm font-medium text-slate-500" th:text="|Página ${paginaActual + 1} de ${totalPaginas}|">Página 1 de 1</span>
+                    <a th:if="${haySiguiente}" th:href="@{/(page=${paginaActual + 1})}" rel="next" class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700">Siguiente</a>
+                    <span th:unless="${haySiguiente}" class="cursor-not-allowed rounded-xl border border-slate-100 px-4 py-2 text-sm font-semibold text-slate-300">Siguiente</span>
+                </div>
+            </nav>
+        </section>
+
+        <footer class="mt-8 flex flex-col gap-2 border-t border-slate-200 pt-5 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
+            <span>Alumnia <span aria-hidden="true">·</span> Panel de gestión escolar</span>
+            <span>Una experiencia sencilla para tu comunidad.</span>
+        </footer>
+    </main>
+</body>
+</html>
