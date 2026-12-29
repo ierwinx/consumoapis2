@@ -1,30 +1,62 @@
 package com.ierwinx.consumoapis.config;
 
-import org.springframework.beans.factory.ObjectProvider;
+import java.time.Duration;
+
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.web.client.support.RestClientHttpServiceGroupConfigurer;
-import org.springframework.web.service.registry.ImportHttpServices;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.web.client.RestClient;
 
 import com.ierwinx.consumoapis.clientes.AlumnosApi;
 import com.ierwinx.consumoapis.clientes.TokenApi;
 import com.ierwinx.consumoapis.services.TokenService;
 
 @Configuration
-@ImportHttpServices(group = "token", types = TokenApi.class)
-@ImportHttpServices(group = "alumnos", types = AlumnosApi.class)
 public class ClienteConfig {
 
-    // Agrega "Authorization: Bearer <token>" a todas las peticiones del grupo "alumnos".
-    // ObjectProvider busca TokenService hasta que hay una petición, y así evita una dependencia circular.
-    @Bean
-    RestClientHttpServiceGroupConfigurer tokenAutomatico(ObjectProvider<TokenService> tokenService) {
-        return grupos -> grupos.filterByName("alumnos").forEachClient((grupo, cliente) ->
-            cliente.requestInterceptor((peticion, cuerpo, ejecucion) -> {
-                peticion.getHeaders().setBearerAuth(tokenService.getObject().obtener());
-                return ejecucion.execute(peticion, cuerpo);
-            })
-        );
+    @Bean("alumnosRestClient")
+    RestClient alumnosRestClient(
+        RestClient.Builder builder,
+        @Value("${escuela.api.base-url}") String baseUrl,
+        @Value("${escuela.api.connect-timeout}") Duration connectTimeout,
+        @Value("${escuela.api.read-timeout}") Duration readTimeout
+    ) {
+        return crearCliente(builder, baseUrl, connectTimeout, readTimeout);
     }
 
+    @Bean("tokenRestClient")
+    RestClient tokenRestClient(
+        RestClient.Builder builder,
+        @Value("${escuela.api.base-url}") String baseUrl,
+        @Value("${escuela.api.connect-timeout}") Duration connectTimeout,
+        @Value("${escuela.api.read-timeout}") Duration readTimeout
+    ) {
+        return crearCliente(builder, baseUrl, connectTimeout, readTimeout);
+    }
+
+    @Bean
+    AlumnosApi alumnosApi(@Qualifier("alumnosRestClient") RestClient restClient, TokenService tokenService) {
+        return new AlumnosApi(restClient, tokenService);
+    }
+
+    @Bean
+    TokenApi tokenApi(@Qualifier("tokenRestClient") RestClient restClient) {
+        return new TokenApi(restClient);
+    }
+
+    private RestClient crearCliente(
+        RestClient.Builder builder,
+        String baseUrl,
+        Duration connectTimeout,
+        Duration readTimeout
+    ) {
+        SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
+        requestFactory.setConnectTimeout(connectTimeout);
+        requestFactory.setReadTimeout(readTimeout);
+        return builder.baseUrl(baseUrl)
+            .requestFactory(requestFactory)
+            .build();
+    }
 }

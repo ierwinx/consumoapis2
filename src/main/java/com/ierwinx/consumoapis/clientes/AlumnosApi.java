@@ -2,56 +2,79 @@ package com.ierwinx.consumoapis.clientes;
 
 import java.util.List;
 
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.util.MultiValueMap;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.service.annotation.DeleteExchange;
-import org.springframework.web.service.annotation.GetExchange;
-import org.springframework.web.service.annotation.HttpExchange;
-import org.springframework.web.service.annotation.PostExchange;
-import org.springframework.web.service.annotation.PutExchange;
+import org.springframework.web.client.RestClient;
 
 import com.ierwinx.consumoapis.models.Alumno;
 import com.ierwinx.consumoapis.models.GenericResponse;
 import com.ierwinx.consumoapis.models.PagedResponse;
+import com.ierwinx.consumoapis.services.TokenService;
 
+public class AlumnosApi {
 
-@HttpExchange("/alumnos")
-//@ClientRegistrationId("alumnos-client") en caso de tener muchos provedores de apis con eso los identifica spring
-public interface AlumnosApi {
-    
-    @GetExchange("/findAll")
-    GenericResponse<List<Alumno>> obtenerTodos();
+    private final RestClient restClient;
+    private final TokenService tokenService;
 
-    @GetExchange("/findBy/{id}")
-    GenericResponse<Alumno> obtenerPorID(
-        @PathVariable("id") Long id
-    );
+    public AlumnosApi(RestClient restClient, TokenService tokenService) {
+        this.restClient = restClient;
+        this.tokenService = tokenService;
+    }
 
-    @GetExchange("/findAllperPage")
-    GenericResponse<PagedResponse<Alumno>> obtenerPaginadosTodos(
-        @RequestParam("page") int pagina,
-        @RequestParam("size") int tamano
-    );
+    public GenericResponse<List<Alumno>> obtenerTodos() {
+        return restClient.get()
+            .uri("/alumnos/findAll")
+            .headers(headers -> headers.setBearerAuth(tokenService.obtener()))
+            .retrieve()
+            .body(new ParameterizedTypeReference<GenericResponse<List<Alumno>>>() { });
+    }
 
-    @PostExchange(value = "/guardar", contentType = MediaType.MULTIPART_FORM_DATA_VALUE)
-    GenericResponse<Alumno> guardar(
-        @RequestBody MultiValueMap<String, Object> alumno
-    );
+    public GenericResponse<Alumno> obtenerPorID(Long id) {
+        return restClient.get()
+            .uri("/alumnos/findBy/{id}", id)
+            .headers(headers -> headers.setBearerAuth(tokenService.obtener()))
+            .retrieve()
+            .body(new ParameterizedTypeReference<GenericResponse<Alumno>>() { });
+    }
 
-    @PutExchange(value = "/actualizar/{id}", contentType = MediaType.MULTIPART_FORM_DATA_VALUE)
-    ResponseEntity<GenericResponse<Alumno>> actualizar(
-        @PathVariable("id") Long id,
-        @RequestBody MultiValueMap<String, Object> alumno
-    );
+    public GenericResponse<PagedResponse<Alumno>> obtenerPaginadosTodos(int pagina, int tamano) {
+        return restClient.get()
+            .uri(uriBuilder -> uriBuilder.path("/alumnos/findAllperPage")
+                .queryParam("page", pagina)
+                .queryParam("size", tamano)
+                .build())
+            .headers(headers -> headers.setBearerAuth(tokenService.obtener()))
+            .retrieve()
+            .body(new ParameterizedTypeReference<GenericResponse<PagedResponse<Alumno>>>() { });
+    }
 
-    @DeleteExchange("/delete/{id}")
-    ResponseEntity<GenericResponse<?>> eliminarPorID(
-        @PathVariable("id") Long id
-    );
+    public GenericResponse<Alumno> guardar(MultiValueMap<String, Object> alumno) {
+        return restClient.post()
+            .uri("/alumnos/guardar")
+            .headers(headers -> headers.setBearerAuth(tokenService.obtener()))
+            .contentType(MediaType.MULTIPART_FORM_DATA)
+            .body(alumno)
+            .retrieve()
+            .body(new ParameterizedTypeReference<GenericResponse<Alumno>>() { });
+    }
 
+    public ResponseEntity<GenericResponse<Alumno>> actualizar(Long id, MultiValueMap<String, Object> alumno) {
+        return restClient.put()
+            .uri("/alumnos/actualizar/{id}", id)
+            .headers(headers -> headers.setBearerAuth(tokenService.obtener()))
+            .contentType(MediaType.MULTIPART_FORM_DATA)
+            .body(alumno)
+            .retrieve()
+            .toEntity(new ParameterizedTypeReference<GenericResponse<Alumno>>() { });
+    }
 
+    public ResponseEntity<GenericResponse<?>> eliminarPorID(Long id) {
+        return restClient.delete()
+            .uri("/alumnos/delete/{id}", id)
+            .headers(headers -> headers.setBearerAuth(tokenService.obtener()))
+            .retrieve()
+            .toEntity(new ParameterizedTypeReference<GenericResponse<?>>() { });
+    }
 }
